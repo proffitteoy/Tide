@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/proffitteoy/Topp/main/assets/topp-mark.svg" width="96" alt="Topp logo">
+  <img src="https://raw.githubusercontent.com/proffitteoy/Topp/main/assets/topp-mark.svg" width="96" alt="Topp mark">
 </p>
 
 <h1 align="center">Topp</h1>
 
-<p align="center">用于计算 persistence diagram 精确距离的 Python 库。</p>
+<p align="center">Exact Bottleneck and Wasserstein distances for persistence diagrams.</p>
 
 <p align="center">
   <a href="https://github.com/proffitteoy/Topp/actions/workflows/ci.yml"><img src="https://github.com/proffitteoy/Topp/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
@@ -13,132 +13,125 @@
 </p>
 
 <p align="center">
-  <a href="README.en.md">English</a> ·
-  <a href="https://proffitteoy.github.io/Topp/">Documentation</a> ·
-  <a href="https://pypi.org/project/topp/">PyPI</a> ·
+  <a href="README.zh.md">中文</a> ·
+  <a href="https://proffitteoy.github.io/Topp/">Website</a> ·
+  <a href="docs/en/USAGE.md">Usage</a> ·
+  <a href="docs/en/API.md">API</a> ·
+  <a href="docs/en/MATHEMATICS.md">Mathematics</a> ·
+  <a href="docs/en/DEVELOPMENT.md">Development</a> ·
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
-Topp 计算 persistence diagrams 之间的精确 Bottleneck 与 Wasserstein 距离。Python 接口基于 NumPy，计算内核使用 C++20 实现。
+Topp is for users who **already have persistence diagrams and need strict, repeated distance comparisons in Python**. It provides a small Python API backed by an adaptive C++20 kernel. Prepare a diagram once and use native batch operations when comparing it with many candidates.
 
-目前支持：
+> **v1.0.1 stable release:** The documented Python API now follows the `1.x` compatibility contract. The C++ headers and ABI remain kernel-maintenance interfaces and are not covered by that stability promise.
 
-- Bottleneck distance，点间距离为 $L^\infty$；
-- $W_{1,\infty}$ Wasserstein distance；
-- $W_{2,2}$ Wasserstein distance；
-- persistence diagram 预处理与 one-to-many 批量计算；
-- Bottleneck distance 的精确阈值判断；
-- 原生计算期间释放 Python GIL。
+## When Topp fits
 
-Topp 只计算已经给定的 persistence diagrams 之间的距离，不构造 filtration，也不计算 persistent homology。
+Choose Topp when you:
 
-## 安装
+- already obtain persistence diagrams from GUDHI, Ripser, or another pipeline and only need distances between them;
+- need exact Bottleneck, `W1-L∞`, or `W2-L2` semantics without an approximation parameter changing threshold decisions;
+- repeatedly compare one query with many candidates and want to reuse preprocessing, workspace, or output memory;
+- want a typed Python API with NumPy as its only runtime dependency.
 
-```bash
-pip install topp
+Topp **does not compute persistence diagrams** and does not provide arbitrary `(order, internal_p)` pairs, approximate/GPU distances, or a complete TDA workflow. Use a broader TDA library when those capabilities are required. The public documentation includes a [Python batch-distance comparison with GUDHI and Hera](https://proffitteoy.github.io/Topp/#python-batch-distance-performance); the results apply only to the stated environment and call pattern.
+
+## Provided capabilities
+
+- exact Bottleneck distance with the internal `L∞` metric;
+- exact `W1-L∞` and `W2-L2` Wasserstein distances;
+- immutable `PreparedDiagram` objects and native one-to-many operations;
+- reusable output arrays and exact `bottleneck_within` threshold decisions;
+- GIL release during native computation;
+- Windows x64 and Linux x86_64 wheels for CPython 3.10–3.14;
+- NumPy as the only runtime dependency; AVX2 is selected at runtime and is not required.
+
+## Installation
+
+```powershell
+py -m pip install topp
 ```
 
-PyPI 提供 Windows x64 和 Linux x86_64 的 CPython 3.10–3.14 wheels。运行时依赖仅包含 NumPy。
+Prebuilt wheels target Windows x64 and Linux x86_64. macOS source builds may work with CMake 3.24+ and a C++20 compiler, but macOS is not yet covered by CI and is not a validated platform.
 
-从源码构建需要 CMake 3.24+ 和支持 C++20 的编译器。macOS 尚未纳入 CI。
-
-## 基本用法
-
-Persistence diagram 使用 shape 为 `(n, 2)` 的数组表示，每一行对应一个 `[birth, death]` 点。
+## Quick start
 
 ```python
 import numpy as np
 import topp
 
-x = np.array([
-    [0.0, 1.0],
-    [0.3, 0.8],
-])
-y = np.array([
-    [0.0, 1.1],
-    [0.4, 0.9],
-])
+x = np.array([[0.0, 1.0], [0.3, 0.8]])
+y = np.array([[0.0, 1.1], [0.4, 0.9]])
 
-bottleneck = topp.bottleneck_distance(x, y)
-w1 = topp.wasserstein_distance(x, y)
-w2 = topp.wasserstein_distance(x, y, order=2, internal_p=2)
-```
+print(topp.bottleneck_distance(x, y))
+print(topp.wasserstein_distance(x, y, order=2, internal_p=2))
 
-`wasserstein_distance` 默认计算精确的 $W_{1,\infty}$ 距离。当前公开 API 只支持下列三种距离：
-
-| 距离 | 调用 |
-|---|---|
-| Bottleneck, $L^\infty$ | `topp.bottleneck_distance(x, y)` |
-| $W_{1,\infty}$ | `topp.wasserstein_distance(x, y)` |
-| $W_{2,2}$ | `topp.wasserstein_distance(x, y, order=2, internal_p=2)` |
-
-其他 `(order, internal_p)` 组合目前不实现。
-
-## 批量计算
-
-同一个 diagram 需要重复参与计算时，可以先构造 `PreparedDiagram`：
-
-```python
 query = topp.prepare_diagram(x)
-targets = [
-    y,
-    np.array([[0.0, 2.0]]),
-    np.empty((0, 2)),
-]
-
-distances = topp.bottleneck_distances(query, targets)
+print(topp.bottleneck_distances(query, [y, np.empty((0, 2))]))
+print(topp.bottleneck_within(query, y, 0.1))
 ```
 
-Wasserstein distance 提供对应的 `topp.wasserstein_distances` 批量接口。批量接口可以通过 `out` 参数复用已有的 `float64` 输出数组。
+See [examples/basic.py](examples/basic.py) for a complete runnable example.
 
-只需要判断 Bottleneck distance 是否不超过给定阈值时，可以直接使用：
+### Batch comparisons with reusable memory
 
 ```python
-close = topp.bottleneck_within(x, y, 0.1)
+targets = [y, np.empty((0, 2))]
+out = np.empty(len(targets), dtype=np.float64)
+
+query = topp.prepare_diagram(x)
+topp.wasserstein_distances(
+    query, targets, order=2, internal_p=2, out=out
+)
 ```
 
-## 输入与数学约定
+## Supported metrics
 
-有限 persistence point 必须满足 `birth <= death`。空 diagram、重复点、对角点和支持的 essential points 都可以作为输入；非法无穷值组合和 NaN 会被拒绝。
+| Function | Meaning | Status |
+|---|---|---|
+| `bottleneck_distance` | exact Bottleneck, internal `L∞` | supported |
+| `wasserstein_distance(..., order=1, internal_p=np.inf)` | exact `W1-L∞` | supported |
+| `wasserstein_distance(..., order=2, internal_p=2)` | exact `W2-L2` | supported |
+| other Wasserstein parameters | potentially valid mathematically | `NotImplementedError` |
 
-距离定义、对角线匹配、重复点和 essential points 的处理见 [Mathematical conventions](docs/MATHEMATICS.md)。完整输入规则见 [Input semantics](docs/guide/input-semantics.md)。
+## Input contract
 
-## 性能
+Inputs must contain Python/NumPy real numbers, `Decimal`, or `Fraction` values and convert to a `float64` array of shape `(n, 2)`. Complex values, masked arrays, booleans, numeric strings, and finite values outside the `float64` range are rejected. Empty diagrams, diagonal points, duplicates, and canonical essential points are valid. NaN, `birth > death`, `birth=+inf`, `death=-inf`, and other invalid infinity forms raise `ValueError` and are never silently repaired.
 
-Topp 的内核针对 persistence-diagram distance 中的候选边生成、matching、重复点和 repeated-query 场景进行了专门实现。仓库包含与 GUDHI 和 Hera 的可复现实验脚本及结果。
+See [Mathematical conventions](docs/en/MATHEMATICS.md) for distance definitions, diagonal costs, duplicates, and essential points. See the [API reference](docs/en/API.md) for the call contract.
 
-完整的测试环境、调用方式和精度设置见 [benchmark documentation](benchmarks/README.md)。不同库的默认算法和近似参数并不完全相同，因此性能结果应与对应实验设置一起解释。
+## Kernel maintenance boundary
 
-## 文档
+The C++ source retains explicit candidate, graph, matching, component, and incremental-pricing strategies for regression testing, ablation, and maintenance. They are not exposed through the public Python API and are not default performance claims. See the [1.0 kernel final state](docs/research/FINAL_STATE.md) for the default paths, retained benchmarks, and rejected routes.
 
-完整文档位于 <https://proffitteoy.github.io/Topp/>。
+## Development
 
-主要入口：
-
-- [Installation](docs/getting-started/installation.md)
-- [Quickstart](docs/getting-started/quickstart.md)
-- [Bottleneck distance](docs/guide/bottleneck.md)
-- [Wasserstein distance](docs/guide/wasserstein.md)
-- [Prepared diagrams and batch computation](docs/guide/prepared-batch.md)
-- [Python API](docs/API.md)
-- [Mathematical conventions](docs/MATHEMATICS.md)
-- [Development](docs/DEVELOPMENT.md)
-
-## 开发
-
-安装本地源码并运行 Python 测试：
-
-```bash
-pip install -v .
-pytest tests/python
+```powershell
+py -m pip install -v .
+py -m pytest tests/python
+cmd.exe /d /c scripts\build-kernel.cmd
 ```
 
-C++ 内核的构建、测试和 benchmark 说明见 [Development](docs/DEVELOPMENT.md)。公开 Python API 属于 `1.x` 兼容性范围；内部 C++ 接口和 ABI 不作稳定性承诺。
+The existing `include/bottleneck/*` C++ interface supports community maintenance and kernel experiments; it does not promise a stable ABI. See the [development guide](docs/en/DEVELOPMENT.md).
 
-## 引用
+## Project links
 
-研究工作中使用 Topp 时，请引用实际使用的软件版本。机器可读的引用信息见 [CITATION.cff](CITATION.cff)。
+| Entry | Contents |
+|---|---|
+| [Project website](https://proffitteoy.github.io/Topp/) | Use cases, installation, API, and mathematical overview |
+| [Usage guide](docs/en/USAGE.md) | Installation, scalar and batch calls, output arrays, and errors |
+| [API reference](docs/en/API.md) | Complete public API and input contract |
+| [Mathematical conventions](docs/en/MATHEMATICS.md) | Distances, diagonal costs, duplicates, and essential points |
+| [Development guide](docs/en/DEVELOPMENT.md) | Local builds, tests, and benchmarks |
+| [Contributing](CONTRIBUTING.en.md) | Requirements for correctness and performance changes |
+| [Research notes](docs/research/README.md) | 1.0 final state, kernel experiments, and differential evidence |
+| [Changelog](CHANGELOG.md) | Released capabilities and known limitations |
+
+## Citing
+
+For research use, cite the repository version and release tag. Machine-readable metadata is available in [CITATION.cff](CITATION.cff).
 
 ## License
 
-Topp 采用 [MIT License](LICENSE)。第三方代码和测试来源说明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+Topp is licensed under the [MIT License](LICENSE). GUDHI is used only as a test oracle, semantic reference, and source of a historical patch; it is not a runtime dependency. See [third-party notices](THIRD_PARTY_NOTICES.md).

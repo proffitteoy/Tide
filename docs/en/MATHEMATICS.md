@@ -1,6 +1,6 @@
 # Mathematical conventions
 
-[中文](https://proffitteoy.github.io/Topp/zh/MATHEMATICS.html) · [Repository README](https://github.com/proffitteoy/Topp/blob/main/README.en.md) · [API](API.md)
+[中文](https://proffitteoy.github.io/Topp/zh/MATHEMATICS.html) · [Repository README](https://github.com/proffitteoy/Topp/blob/main/README.md) · [API](API.md)
 
 This page defines the distance semantics of the public Topp Python API. **Exact** means that the algorithm introduces no approximation parameter or approximation tolerance; inputs and results still use IEEE 754 `float64`.
 

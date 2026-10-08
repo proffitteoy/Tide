@@ -1,6 +1,6 @@
 # Using Topp
 
-[中文](https://proffitteoy.github.io/Topp/zh/USAGE.html) · [Repository README](https://github.com/proffitteoy/Topp/blob/main/README.en.md) · [API](API.md) · [Mathematics](MATHEMATICS.md)
+[中文](https://proffitteoy.github.io/Topp/zh/USAGE.html) · [Repository README](https://github.com/proffitteoy/Topp/blob/main/README.md) · [API](API.md) · [Mathematics](MATHEMATICS.md)
 
 ## Installation
 
