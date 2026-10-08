@@ -1,6 +1,6 @@
 # Installation
 
-[中文](https://proffitteoy.github.io/Topp/getting-started/installation.html)
+[中文](https://proffitteoy.github.io/Topp/zh/getting-started/installation.html)
 
 ## Windows and Linux wheels
 

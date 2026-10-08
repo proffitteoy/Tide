@@ -28,10 +28,12 @@ jobs:
           python-version: "3.12"
       - name: Install documentation dependencies
         run: python -m pip install -r docs/requirements.txt
-      - name: Build documentation
-        run: python -m sphinx -E -W --keep-going -b html docs _site
-      - name: Build English documentation
-        run: python -m sphinx -E -W --keep-going -b html docs/en _site/en
+      - name: Build English documentation (default)
+        run: |
+          python -m sphinx -E -W --keep-going -b html docs/en _site/en
+          cp -a _site/en/. _site/
+      - name: Build Chinese documentation
+        run: python -m sphinx -E -W --keep-going -b html docs _site/zh
       - uses: actions/upload-pages-artifact@v3
 
   deploy:

@@ -1,6 +1,6 @@
 # Platforms and support
 
-[中文](https://proffitteoy.github.io/Topp/platforms.html)
+[中文](https://proffitteoy.github.io/Topp/zh/platforms.html)
 
 ## Validated release surface
 

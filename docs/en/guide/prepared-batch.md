@@ -1,6 +1,6 @@
 # Prepared diagrams and batch calls
 
-[中文](https://proffitteoy.github.io/Topp/guide/prepared-batch.html)
+[中文](https://proffitteoy.github.io/Topp/zh/guide/prepared-batch.html)
 
 Use the prepared and one-to-many APIs when one diagram is compared repeatedly.
 

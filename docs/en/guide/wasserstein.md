@@ -1,6 +1,6 @@
 # Wasserstein distance
 
-[中文](https://proffitteoy.github.io/Topp/guide/wasserstein.html)
+[中文](https://proffitteoy.github.io/Topp/zh/guide/wasserstein.html)
 
 Topp currently implements exactly two Wasserstein conventions.
 

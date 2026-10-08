@@ -1,6 +1,6 @@
 # Bottleneck distance
 
-[中文](https://proffitteoy.github.io/Topp/guide/bottleneck.html)
+[中文](https://proffitteoy.github.io/Topp/zh/guide/bottleneck.html)
 
 `bottleneck_distance(X, Y)` computes the exact Bottleneck distance with $L^\infty$ point costs.
 

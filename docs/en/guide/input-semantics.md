@@ -1,6 +1,6 @@
 # Inputs, duplicates, and essential points
 
-[中文](https://proffitteoy.github.io/Topp/guide/input-semantics.html)
+[中文](https://proffitteoy.github.io/Topp/zh/guide/input-semantics.html)
 
 ## Accepted array-like inputs
 

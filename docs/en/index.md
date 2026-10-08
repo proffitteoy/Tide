@@ -1,6 +1,6 @@
 # Topp
 
-[中文](https://proffitteoy.github.io/Topp/)
+[中文](https://proffitteoy.github.io/Topp/zh/)
 
 ```{toctree}
 :hidden:

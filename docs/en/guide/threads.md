@@ -1,6 +1,6 @@
 # Threads and the GIL
 
-[中文](https://proffitteoy.github.io/Topp/guide/threads.html)
+[中文](https://proffitteoy.github.io/Topp/zh/guide/threads.html)
 
 Native distance calculations release the Python GIL. A `PreparedDiagram` is immutable and may be read concurrently.
 

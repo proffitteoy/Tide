@@ -1,6 +1,6 @@
 # Five-minute quickstart
 
-[中文](https://proffitteoy.github.io/Topp/getting-started/quickstart.html)
+[中文](https://proffitteoy.github.io/Topp/zh/getting-started/quickstart.html)
 
 This page runs through every public operation using two small diagrams.
 

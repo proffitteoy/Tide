@@ -1,6 +1,6 @@
 # Exact threshold decisions
 
-[中文](https://proffitteoy.github.io/Topp/guide/thresholds.html)
+[中文](https://proffitteoy.github.io/Topp/zh/guide/thresholds.html)
 
 Use `bottleneck_within` when the downstream question is whether a distance is at most a fixed threshold.
 

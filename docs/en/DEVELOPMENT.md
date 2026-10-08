@@ -1,6 +1,6 @@
 # Developing Topp
 
-[中文](https://proffitteoy.github.io/Topp/DEVELOPMENT.html) · [Contributing](https://github.com/proffitteoy/Topp/blob/main/CONTRIBUTING.en.md)
+[中文](https://proffitteoy.github.io/Topp/zh/DEVELOPMENT.html) · [Contributing](https://github.com/proffitteoy/Topp/blob/main/CONTRIBUTING.en.md)
 
 Regular users consume only the Python API. `include/bottleneck/*`, experimental strategies, and benchmarks support community maintenance and do not promise a stable C++ ABI.
 
@@ -53,6 +53,18 @@ Disable AVX2 translation units to validate the scalar build:
 cmake -S . -B build\scalar -G Ninja -DCMAKE_BUILD_TYPE=Release -DBOTTLENECK_ENABLE_AVX2=OFF
 cmake --build build\scalar
 ctest --test-dir build\scalar --output-on-failure
+```
+
+## Documentation
+
+The Pages workflow publishes English at the site root, Chinese under `/zh/`, and keeps `/en/` available for existing English links. The source directories remain `docs/en/` for English and `docs/` for Chinese.
+
+Build both languages with warnings treated as errors:
+
+```bash
+python -m pip install -r docs/requirements.txt
+python -m sphinx -E -W --keep-going -b html docs/en build/docs-en
+python -m sphinx -E -W --keep-going -b html docs build/docs-zh
 ```
 
 ## Benchmarks

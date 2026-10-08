@@ -55,6 +55,18 @@ cmake --build build\scalar
 ctest --test-dir build\scalar --output-on-failure
 ```
 
+## 文档
+
+Pages 工作流将英文发布在站点根目录，中文发布在 `/zh/`，并保留 `/en/` 以兼容已有英文链接。英文源码仍位于 `docs/en/`，中文源码仍位于 `docs/`。
+
+构建两种语言，并将警告视为错误：
+
+```bash
+python -m pip install -r docs/requirements.txt
+python -m sphinx -E -W --keep-going -b html docs/en build/docs-en
+python -m sphinx -E -W --keep-going -b html docs build/docs-zh
+```
+
 ## Benchmark
 
 命令和公平比较规则见 [benchmarks/README.md](https://github.com/proffitteoy/Topp/blob/main/benchmarks/README.md)。原始输出放在已忽略的 `benchmarks/results/`；只提交可复现命令、固定输入/种子和带边界的汇总结论。

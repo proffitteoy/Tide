@@ -1,6 +1,6 @@
 # Topp Python API
 
-[中文](https://proffitteoy.github.io/Topp/API.html) · [Usage](USAGE.md) · [Mathematics](MATHEMATICS.md)
+[中文](https://proffitteoy.github.io/Topp/zh/API.html) · [Usage](USAGE.md) · [Mathematics](MATHEMATICS.md)
 
 All public objects are imported from `topp`. `topp._core` is private and has no compatibility guarantee.
 
